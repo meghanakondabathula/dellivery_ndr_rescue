@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Customer chat</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <header><b>Dellivery <small>Customer delivery chat</small></b>
+        <nav><a href="/">Shipments</a><a href="/ops">Ops console</a></nav>
+    </header>
+    <main class="chatgrid">
+        <aside class="panel"><label>DELIVERY SUPPORT</label>
+            <h2>{{s.name or 'Customer'}}</h2>
+            <p>AWB: <b>{{s.awb}}</b></p>
+            <p>Brand: {{s.brand}}</p>
+            <p>Issue: {{s.reason}}</p>
+            <p>City: {{s.city}}</p>
+            <p>Phone: {{s.phone or 'Not available'}}</p>
+            <p class="muted">Phone number is masked.</p>
+            <h3>Shipment timeline</h3>
+            <div id="timeline"></div>
+        </aside>
+        <section class="panel chat">
+            <div class="head">
+                <div>
+                    <h2>Delivery assistant</h2>
+                    <p>Customer conversation</p>
+                </div><span class="green">● Online</span>
+            </div>
+            <div class="messages" id="messages">{% for m in ms %}<div class="bubble {{m.sender}}">{{m.text}}</div>{%
+                endfor %}</div>
+            <form id="send"><input id="text" placeholder="Type your message..." required
+                    autocomplete="off"><button>Send</button></form>
+            <p class="muted">Reply STOP to opt out.</p>
+        </section>
+    </main>
+    <script>const cid = {{c.cid| tojson}}, awb = {{s.awb | tojson}}, box = document.getElementById('messages'); function add(t, who) {let d = document.createElement('div'); d.className = 'bubble ' + who; d.textContent = t; box.appendChild(d); box.scrollTop = box.scrollHeight} document.getElementById('send').onsubmit = async e => {e.preventDefault(); let i = document.getElementById('text'), t = i.value.trim(); if (!t) return; add(t, 'customer'); i.value = ''; try {let r = await fetch('/api/demo/message/' + cid, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text: t})}); let d = await r.json(); if (!r.ok) {add(d.error || 'Sorry, the message could not be processed. Please try again or contact operations.', 'agent'); return } (d.messages || []).forEach(x => add(x.text, 'agent')); if (!(d.messages || []).length) add('Your message was received. Our operations team will follow up.', 'agent')} catch (err) {add('Connection error: your message could not be processed. Please check the connection and try again.', 'agent')} }; fetch('/api/timeline/' + awb).then(r => r.json()).then(a => {document.getElementById('timeline').innerHTML = a.map(x => '<p class="event"><b>' + x.event + '</b><br><small>' + x.detail + '</small></p>').join('')});</script>
+</body>
+
+</html>

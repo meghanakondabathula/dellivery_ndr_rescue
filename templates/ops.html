@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Operations console</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <header><b>Dellivery <small>Operations console</small></b>
+        <nav><a href="/">Customer demo</a><a href="/ops">Ops console</a></nav>
+    </header>
+    <main>
+        <div class="head">
+            <div><label>NDR DESK</label>
+                <h1>Operations overview</h1>
+                <p>Monitor customer conversations and take over when needed.</p>
+            </div><button onclick="poll()">Poll TMS</button>
+        </div>
+        <div class="metrics">
+            <div><small>Contacted</small><strong>{{total}}</strong></div>
+            <div><small>Resolved</small><strong>{{resolved}}</strong></div>
+            <div><small>Rescued</small><strong>{{rescued}}</strong></div>
+            <div><small>Rescued rate</small><strong>{{rate}}%</strong></div>
+            <div><small>Avg. resolution (min)</small><strong>{{avg}}</strong></div>
+        </div>
+        <section class="panel">
+            <div class="head">
+                <h2>Conversations</h2>
+                <form method="get" class="filters"><input name="q" placeholder="Search AWB" value="{{term}}"><select
+                        name="status">
+                        <option value="">All statuses</option>{% for v in
+                        ['active','resolved','closed','human_takeover','human_followup'] %}<option value="{{v}}" {% if
+                            status==v %}selected{% endif %}>{{v}}</option>{% endfor %}
+                    </select><button class="small">Filter</button></form>
+            </div>
+            <div class="scroll">
+                <table>
+                    <tr>
+                        <th>Shipment</th>
+                        <th>Language</th>
+                        <th>Status</th>
+                        <th>Outcome</th>
+                        <th></th>
+                    </tr>{% for c in cs %}<tr>
+                        <td>{{c.awb}}</td>
+                        <td>{{c.language}}</td>
+                        <td>{{c.status}}</td>
+                        <td>{{c.outcome}}</td>
+                        <td><a class="btn small" href="/chat/{{c.awb}}">View</a> <button class="light small"
+                                onclick="take('{{c.cid}}')">Take over</button></td>
+                    </tr>{% else %}<tr>
+                        <td colspan="5">No conversations yet.</td>
+                    </tr>{% endfor %}
+                </table>
+            </div>
+        </section>
+        <section class="panel">
+            <h2>NDR shipments</h2>
+            <div class="scroll">
+                <table>
+                    <tr>
+                        <th>AWB</th>
+                        <th>Brand</th>
+                        <th>Reason</th>
+                        <th>City</th>
+                        <th></th>
+                    </tr>{% for s in ss %}<tr>
+                        <td>{{s.awb}}</td>
+                        <td>{{s.brand}}</td>
+                        <td>{{s.reason}}</td>
+                        <td>{{s.city}}</td>
+                        <td><a class="btn small" href="/chat/{{s.awb}}">Contact</a></td>
+                    </tr>{% endfor %}
+                </table>
+            </div>
+        </section>
+    </main>
+    <script>async function poll() {let r = await fetch('/api/poll', {method: 'POST'}), d = await r.json(); alert(d.error || ('Imported ' + d.imported + ' NDRs')); location.reload()} async function take(id) {let r = await fetch('/api/ops/takeover/' + id, {method: 'POST'}); alert(r.ok ? 'Conversation assigned to ops' : 'Failed'); location.reload()}</script>
+</body>
+
+</html>

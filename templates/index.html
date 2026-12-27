@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Dellivery NDR Rescue</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <header><b>Dellivery <small>NDR Rescue</small></b>
+        <nav><a href="/">Customer demo</a><a href="/ops">Ops console</a></nav>
+    </header>
+    <main>
+        <section class="hero"><label>DELIVERY RECOVERY</label>
+            <h1>Rescue failed deliveries before they become returns.</h1>
+            <p>Contact NDR customers in their language, resolve delivery issues and update the transport system.</p>
+            <div class="langs"><span>English</span><span>हिन्दी</span><span>Hinglish</span><span>தமிழ்</span></div>
+            <p class="status">{% if tms %}TMS connected{% else %}Local demo mode — configure TMS_API_KEY to connect the
+                sandbox{% endif %}</p>
+        </section>
+        <section class="panel">
+            <div class="head">
+                <div>
+                    <h2>Sample NDR shipments</h2>
+                    <p>Loaded from the provided pilot dataset.</p>
+                </div><a class="btn light" href="/ops">Open operations console</a>
+            </div>
+            <div class="scroll">
+                <table>
+                    <tr>
+                        <th>AWB</th>
+                        <th>Brand</th>
+                        <th>Failure reason</th>
+                        <th>City</th>
+                        <th></th>
+                    </tr>{% for s in shipments %}<tr>
+                        <td>{{s.awb}}</td>
+                        <td>{{s.brand or '—'}}</td>
+                        <td>{{s.reason}}</td>
+                        <td>{{s.city}}</td>
+                        <td><a class="btn small" href="/chat/{{s.awb}}">Open chat</a></td>
+                    </tr>{% endfor %}
+                </table>
+            </div>
+            <p class="muted">Showing the first 50 records.</p>
+        </section>
+    </main>
+</body>
+
+</html>
